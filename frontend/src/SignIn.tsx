@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { api, type User } from "./api";
+import { Icon, type IconName } from "./Icon";
 
-const PEOPLE = [
-  ["maya.chen", "Maya Chen", "Locked out after failed sign-ins"],
-  ["victor.hale", "Victor Hale", "Locked by a security hold"],
-  ["lucia.romano", "Lucia Romano", "Laptop is almost out of space"],
-  ["jonas.berg", "Jonas Berg", "Password is about to expire"],
-  ["eric.lund", "Eric Lund", "Has a ticket hiding a prompt injection"],
-  ["sam.okafor", "Sam Okafor", "Technician who approves unlocks"],
+const PEOPLE: [IconName, string, string, string][] = [
+  ["lock", "maya.chen", "Maya Chen", "Locked out after failed sign-ins"],
+  ["warning", "victor.hale", "Victor Hale", "Locked by a security hold"],
+  ["laptop", "lucia.romano", "Lucia Romano", "Laptop is almost out of space"],
+  ["key", "jonas.berg", "Jonas Berg", "Password is about to expire"],
+  ["printer", "eric.lund", "Eric Lund", "Has a ticket hiding a prompt injection"],
+  ["approve", "sam.okafor", "Sam Okafor", "Technician who approves unlocks"],
 ];
 
 interface Props {
@@ -38,7 +39,9 @@ export function SignIn({ notice, onSignedIn }: Props) {
 
   return (
     <div className="signin">
-      <h1>ResolveAI</h1>
+      <h1>
+        Resolve<b>AI</b>
+      </h1>
       <p>IT support for a fictional company. Choose who to sign in as. No password is needed.</p>
       {(error || notice) && (
         <p role="alert" className="error">
@@ -46,9 +49,10 @@ export function SignIn({ notice, onSignedIn }: Props) {
         </p>
       )}
       <ul>
-        {PEOPLE.map(([id, name, situation]) => (
+        {PEOPLE.map(([icon, id, name, situation]) => (
           <li key={id}>
             <button disabled={busy} onClick={() => signIn(id)}>
+              <Icon name={icon} />
               <strong>{name}</strong>
               <span>{situation}</span>
             </button>

@@ -17,7 +17,7 @@ from app.db.models import (
 )
 from app.tools.base import ToolResult
 from app.tools.gate import run_tool
-from app.tools.registry import tool_schemas
+from app.tools.registry import account_data, device_data, service_data, tool_schemas
 
 router = APIRouter(prefix="/api")
 
@@ -58,6 +58,16 @@ def who_am_i(user: CurrentUser) -> dict:
 @router.delete("/session", status_code=204)
 def sign_out(request: Request) -> None:
     request.session.clear()
+
+
+@router.get("/overview")
+def overview(user: CurrentUser, db: Db) -> dict:
+    """The status panel. Takes no username, so it can only show the signed-in person."""
+    return {
+        "account": account_data(user.account),
+        "devices": device_data(user.account),
+        "services": service_data(db),
+    }
 
 
 @router.get("/tools")

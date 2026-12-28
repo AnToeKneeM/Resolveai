@@ -65,7 +65,9 @@ Diagrams and decisions are in `docs/ARCHITECTURE.md`. Rules that must not be bro
 | `api.ts` | Every backend call and its types |
 | `App.tsx` | Session, tabs, expired-session handling |
 | `SignIn.tsx`, `Chat.tsx`, `Tickets.tsx`, `Approvals.tsx`, `AuditLog.tsx` | One file per page |
-| `styles.css` | All styling, light and dark |
+| `Overview.tsx` | Status panel beside the chat, fed by `GET /api/overview` |
+| `Icon.tsx` | Inline line icons |
+| `styles.css` | All styling: one dark navy theme. Fonts are bundled because the CSP allows only our own origin |
 
 FastAPI serves `frontend/dist`. Rebuild after frontend changes, or use `npm.cmd run dev` while editing.
 

@@ -3,6 +3,8 @@ import { api, ApiError, type User } from "./api";
 import { Approvals } from "./Approvals";
 import { AuditLog } from "./AuditLog";
 import { Chat } from "./Chat";
+import { Icon, type IconName } from "./Icon";
+import { Overview } from "./Overview";
 import { SignIn } from "./SignIn";
 import { Tickets } from "./Tickets";
 
@@ -14,6 +16,7 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState("");
   const [tab, setTab] = useState<Tab>("chat");
+  const [replies, setReplies] = useState(0);
 
   useEffect(() => {
     api.health().then((h) => setMode(h.llm_mode), () => {});
@@ -48,12 +51,14 @@ export function App() {
     );
   }
 
-  const tabs: [Tab, string][] = [
-    ["chat", "Chat"],
-    ["tickets", "My tickets"],
+  const tabs: [Tab, string, IconName][] = [
+    ["chat", "Chat", "chat"],
+    ["tickets", "My tickets", "ticket"],
   ];
   // Only hides the tabs. The backend is what refuses employees.
-  if (user.role === "technician") tabs.push(["approvals", "Approvals"], ["audit", "Audit log"]);
+  if (user.role === "technician") {
+    tabs.push(["approvals", "Approvals", "approve"], ["audit", "Audit log", "audit"]);
+  }
 
   async function signOut() {
     try {
@@ -67,31 +72,33 @@ export function App() {
 
   return (
     <div className="shell">
+      <nav className="rail" aria-label="Main">
+        {tabs.map(([id, label, icon]) => (
+          <button key={id} aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)}>
+            <Icon name={icon} />
+            {label}
+          </button>
+        ))}
+      </nav>
       <header>
-        <span className="brand">ResolveAI</span>
-        <nav>
-          {tabs.map(([id, label]) => (
-            <button key={id} aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)}>
-              {label}
-            </button>
-          ))}
-        </nav>
-        <span className="who">
-          {user.name} <small>{user.role === "technician" ? "Technician" : user.department}</small>
+        <span className="brand">
+          Resolve<b>AI</b>
         </span>
-        <button className="quiet" onClick={signOut}>
-          Sign out
-        </button>
+        {mode === "mock" && <span className="mode">Mock mode: scripted replies, no AI model</span>}
+        <span className="who">
+          <strong>{user.name}</strong>
+          <small>{user.role === "technician" ? "Technician" : user.department}</small>
+        </span>
+        <span className="avatar" aria-hidden="true">
+          {user.name.split(" ").map((word) => word[0]).join("")}
+        </span>
+        <button onClick={signOut}>Sign out</button>
       </header>
-      {mode === "mock" && (
-        <p className="mode">
-          Mock mode: replies follow a keyword script. No AI model is being called.
-        </p>
-      )}
       <main>
         {/* Chat stays mounted so switching tabs does not lose the conversation. */}
-        <div hidden={tab !== "chat"} className="page">
-          <Chat describeError={describeError} />
+        <div hidden={tab !== "chat"} className="workspace">
+          <Chat describeError={describeError} onReply={() => setReplies((n) => n + 1)} />
+          <Overview describeError={describeError} version={replies} />
         </div>
         {tab === "tickets" && <Tickets describeError={describeError} />}
         {tab === "approvals" && <Approvals describeError={describeError} />}

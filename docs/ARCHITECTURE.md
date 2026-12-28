@@ -25,6 +25,7 @@ flowchart LR
 - **Action and audit share one commit.** If the audit row cannot be written, the action does not happen.
 - **Demo sign-in, real authorization.** Sign-in takes only a username because the people are fictional. The signed cookie holds only an id; role and status are read from the database on every request.
 - **People and the agent use the same gate.** `POST /api/tools/{name}` runs a tool with the signed-in person's rights, as the agent will.
+- **The status panel reads only your own data.** `GET /api/overview` takes no username, so nobody can ask it about someone else. It returns the signed-in person's account and devices plus the company service list. It only reads and is not a tool call, so it writes no audit row.
 - **Chat history lives on the server.** A client sends only its new message, so it cannot forge earlier replies or tool results.
 - **Incomplete replies never run tools.** If the model refuses or is cut off, its tool calls are dropped, because their arguments may be partial.
 - **Failures are ordinary replies.** Step limit, refusal and outage each end the turn with a fixed message that says whether any steps were completed.

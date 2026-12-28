@@ -8,15 +8,15 @@ export function AuditLog({ describeError }: { describeError: (error: unknown) =>
   return (
     <section className="page">
       <div className="heading">
-        <h2>Audit log</h2>
-        <button className="quiet" onClick={reload}>
+        <h1>Audit log</h1>
+        <button className="primary" onClick={reload}>
           Refresh
         </button>
       </div>
       <p>The 100 most recent actions, by people and by the agent on their behalf.</p>
       {error && <p role="alert" className="error">{error}</p>}
       {data && (
-        <div className="scroll">
+        <div className="panel scroll">
           <table>
             <thead>
               <tr>

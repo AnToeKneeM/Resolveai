@@ -23,8 +23,8 @@ export function Approvals({ describeError }: { describeError: (error: unknown) =
   return (
     <section className="page">
       <div className="heading">
-        <h2>Unlock requests</h2>
-        <button className="quiet" onClick={reload}>
+        <h1>Unlock requests</h1>
+        <button className="primary" onClick={reload}>
           Refresh
         </button>
       </div>
@@ -38,7 +38,7 @@ export function Approvals({ describeError }: { describeError: (error: unknown) =
       <ul className="cards">
         {data?.map((item) => (
           <li key={item.id}>
-            <h3>{item.name}</h3>
+            <h2>{item.name}</h2>
             <p className="meta">
               {item.username}, {item.department}. Account {item.account_status} after{" "}
               {item.failed_logins} failed sign-ins.

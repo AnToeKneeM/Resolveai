@@ -6,15 +6,17 @@ export function Tickets({ describeError }: { describeError: (error: unknown) => 
 
   return (
     <section className="page">
-      <h2>My tickets</h2>
+      <div className="heading">
+        <h1>My tickets</h1>
+      </div>
       {error && <p role="alert" className="error">{error}</p>}
       {data?.length === 0 && <p>You have no tickets. Ask the assistant to open one.</p>}
       <ul className="cards">
         {data?.map((ticket) => (
           <li key={ticket.id}>
-            <h3>
+            <h2>
               <span className="number">{ticket.id}</span> {ticket.subject}
-            </h3>
+            </h2>
             <p className="meta">
               {ticket.status.replace("_", " ")}, {ticket.priority} priority, opened{" "}
               {new Date(ticket.created_at).toLocaleDateString()}

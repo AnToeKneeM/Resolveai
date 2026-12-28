@@ -11,6 +11,7 @@ from app.main import create_app
 @pytest.mark.parametrize(
     ("method", "path"),
     [("GET", "/api/session"), ("GET", "/api/tools"), ("GET", "/api/audit"),
+     ("GET", "/api/overview"),
      ("POST", "/api/tools/get_account")],
 )
 def test_sign_in_is_required(sign_in, method, path):
@@ -129,3 +130,10 @@ def test_built_website_is_served_without_hiding_the_api(tmp_path, monkeypatch):
     assert client.get("/api/health").json()["status"] == "ok"
     assert client.get("/docs").status_code == 200
     assert client.get("/api/nothing").status_code == 404
+
+
+def test_overview_shows_only_the_signed_in_person(sign_in):
+    data = sign_in("lucia.romano").get("/api/overview?username=victor.hale").json()
+    assert data["account"]["username"] == "lucia.romano"
+    assert data["devices"][0]["disk_free_gb"] == 3
+    assert {s["name"]: s["state"] for s in data["services"]}["Printing"] == "outage"

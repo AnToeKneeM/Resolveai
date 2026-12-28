@@ -49,6 +49,17 @@ export interface Approval {
   can_decide: boolean;
 }
 
+export interface Overview {
+  account: {
+    status: string;
+    lock_reason: string | null;
+    mfa_enabled: boolean;
+    password_expires_in_days: number;
+  };
+  devices: { asset_tag: string; model: string; os: string; disk_free_gb: number }[];
+  services: { name: string; state: "operational" | "degraded" | "outage"; message: string }[];
+}
+
 export interface AuditRow {
   id: number;
   created_at: string;
@@ -92,6 +103,7 @@ export const api = {
   health: () => request<{ llm_mode: "mock" | "live" }>("GET", "/health"),
   whoAmI: () => request<User>("GET", "/session"),
   signIn: (username: string) => request<User>("POST", "/session", { username }),
+  overview: () => request<Overview>("GET", "/overview"),
   signOut: () => request<void>("DELETE", "/session"),
   chat: (message: string, conversationId: number | null) =>
     request<ChatReply>("POST", "/chat", { message, conversation_id: conversationId }),

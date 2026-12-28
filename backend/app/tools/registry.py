@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import (
+    Account,
     AccountStatus,
     ApprovalAction,
     ApprovalRequest,
@@ -81,9 +82,8 @@ def ticket_data(ticket: Ticket) -> dict:
     }
 
 
-def get_account(session: Session, actor: Employee, args: PersonArgs) -> ToolResult:
-    account = policy.target_account(session, actor, args.username)
-    return ToolResult(data={
+def account_data(account: Account) -> dict:
+    return {
         "username": account.username,
         "name": account.employee.name,
         "status": account.status,
@@ -93,12 +93,11 @@ def get_account(session: Session, actor: Employee, args: PersonArgs) -> ToolResu
         "password_expires_at": account.password_expires_at.isoformat(),
         # Worked out here because an LLM does not know today's date.
         "password_expires_in_days": (account.password_expires_at - utcnow()).days,
-    })
+    }
 
 
-def list_devices(session: Session, actor: Employee, args: PersonArgs) -> ToolResult:
-    account = policy.target_account(session, actor, args.username)
-    return ToolResult(data=[
+def device_data(account: Account) -> list[dict]:
+    return [
         {
             "asset_tag": device.asset_tag,
             "model": device.model,
@@ -108,14 +107,24 @@ def list_devices(session: Session, actor: Employee, args: PersonArgs) -> ToolRes
             "last_seen_at": device.last_seen_at.isoformat(),
         }
         for device in account.employee.devices
-    ])
+    ]
+
+
+def service_data(session: Session) -> list[dict]:
+    services = session.scalars(select(Service).order_by(Service.name))
+    return [{"name": s.name, "state": s.state, "message": s.message} for s in services]
+
+
+def get_account(session: Session, actor: Employee, args: PersonArgs) -> ToolResult:
+    return ToolResult(data=account_data(policy.target_account(session, actor, args.username)))
+
+
+def list_devices(session: Session, actor: Employee, args: PersonArgs) -> ToolResult:
+    return ToolResult(data=device_data(policy.target_account(session, actor, args.username)))
 
 
 def get_service_status(session: Session, actor: Employee, args: NoArgs) -> ToolResult:
-    services = session.scalars(select(Service).order_by(Service.name))
-    return ToolResult(data=[
-        {"name": s.name, "state": s.state, "message": s.message} for s in services
-    ])
+    return ToolResult(data=service_data(session))
 
 
 STOP_WORDS = set("a an and are can for how i in is it my not of on or the to will with".split())

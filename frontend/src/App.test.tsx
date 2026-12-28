@@ -21,6 +21,14 @@ beforeEach(() => {
     "GET /api/session": () => [401, { detail: "Sign in first" }],
     "POST /api/session": () => [200, MAYA],
     "DELETE /api/session": () => [204],
+    "GET /api/overview": () => [
+      200,
+      {
+        account: { status: "locked", lock_reason: "failed_logins", mfa_enabled: true, password_expires_in_days: 26 },
+        devices: [{ asset_tag: "LT-0004", model: "ThinkPad", os: "Windows 11", disk_free_gb: 3 }],
+        services: [{ name: "VPN", state: "degraded", message: "Slow connections." }],
+      },
+    ],
   };
   vi.stubGlobal("fetch", async (path: string, init: RequestInit) => {
     const route = `${init.method} ${path}`;
@@ -159,4 +167,25 @@ test("tickets show why they were escalated", async () => {
   await openAs(MAYA);
   await userEvent.click(screen.getByRole("button", { name: "My tickets" }));
   expect((await screen.findByText(/Escalated: urgent/)).textContent).toMatch("Victor Hale");
+});
+
+test("the status panel shows real values and refreshes after a reply", async () => {
+  routes["POST /api/chat"] = () => [200, reply("Done")];
+  const box = await openAs(MAYA);
+  const panel = await screen.findByRole("complementary", { name: "Your status" });
+  await within(panel).findByText("Locked");
+  expect(panel.textContent).toMatch(/26 days/);
+  expect(panel.textContent).toMatch(/3 GB/);
+  expect(panel.textContent).toMatch(/VPN.*Degraded.*Slow connections/);
+  await userEvent.type(box, "Help{Enter}");
+  await screen.findByText("Done");
+  await vi.waitFor(() => expect(sent.filter((s) => s.route === "GET /api/overview").length).toBe(2));
+});
+
+test("a quick request sends its message", async () => {
+  routes["POST /api/chat"] = () => [200, reply("On it")];
+  await openAs(MAYA);
+  await userEvent.click(screen.getByRole("button", { name: "VPN keeps dropping" }));
+  await screen.findByText("On it");
+  expect(sent.find((s) => s.route === "POST /api/chat")!.body.message).toBe("VPN keeps dropping");
 });
