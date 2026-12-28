@@ -33,6 +33,7 @@ export interface Ticket {
   status: string;
   resolution: string | null;
   created_at: string;
+  notes: { author: string; body: string; created_at: string }[];
 }
 
 export interface Approval {

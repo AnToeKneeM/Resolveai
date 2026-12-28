@@ -20,6 +20,11 @@ export function Tickets({ describeError }: { describeError: (error: unknown) => 
               {new Date(ticket.created_at).toLocaleDateString()}
             </p>
             <p>{ticket.description}</p>
+            {ticket.notes.map((note, index) => (
+              <p key={index} className="meta">
+                {note.author}, {new Date(note.created_at).toLocaleString()}: {note.body}
+              </p>
+            ))}
             {ticket.resolution && <p>Resolution: {ticket.resolution}</p>}
           </li>
         ))}

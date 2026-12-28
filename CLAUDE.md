@@ -22,6 +22,8 @@ Agentic IT support platform. An agent answers IT requests by choosing tools that
 .venv\Scripts\python.exe -m app.db.seed            # refuses if data exists
 .venv\Scripts\python.exe -m app.db.seed --reset    # deletes all data in the configured database
 .venv\Scripts\python.exe -m uvicorn app.main:app --reload
+# Score the agent. Never add --live without asking: it is billed.
+.venv\Scripts\python.exe ..\evals\run.py
 # From frontend/. Plain npm is blocked by the same PowerShell setting.
 npm.cmd install
 npm.cmd test
@@ -46,13 +48,15 @@ Diagrams and decisions are in `docs/ARCHITECTURE.md`. Rules that must not be bro
 | `app/tools/policy.py` | Permission checks |
 | `app/tools/registry.py` | The 8 tools and their arguments |
 | `app/db/session.py` | Engine, session factory, foreign keys, path anchoring |
-| `app/db/models.py` | 9 tables and their constraints |
+| `app/db/models.py` | 10 tables and their constraints |
 | `app/db/seed.py`, `seed_data.py` | Repeatable synthetic company |
 | `app/approvals.py` | Technician decisions; never expose this to the agent |
 | `app/security.py` | Headers, body limit, rate limiter |
 | `app/agent/loop.py` | `run_turn`: system prompt, tool loop, step limit |
 | `app/agent/llm.py` | LLM interface and the live Claude adapter |
 | `app/agent/mock.py` | Keyword-scripted LLM for offline demos and tests |
+
+`evals/` holds the scenarios (`cases.py`), grading (`checks.py`) and runner (`run.py`). A new case the mock cannot pass needs a reference answer in `backend/tests/test_evals.py`.
 
 | Path in `frontend/src/` | Purpose |
 |---|---|
@@ -84,7 +88,7 @@ Technicians: Nora Whitfield and Sam Okafor.
 - [x] 4. LLM integration and agent loop
 - [x] 5. React frontend (`frontend/`)
 - [x] 6. Security hardening and approvals
-- [ ] 7. Tests and evaluation (`evals/`, 15+ scenarios)
+- [x] 7. Tests and evaluation (`evals/`, 25 scenarios). Claude Opus 5.6 scored 25/25 with the original prompt and checks. The current prompt has not been scored; ask before spending. See `evals/README.md`
 - [ ] 8. Docker and documentation
 
 ## Known issues
@@ -92,6 +96,5 @@ Technicians: Nora Whitfield and Sam Okafor.
 - Only `localhost` and `127.0.0.1` are accepted as host names. Change `ALLOWED_HOSTS` to serve from anywhere else.
 - Refreshing the page starts a new chat. Old chats stay in the database, but no endpoint reads them back.
 - Demo sign-in has no password, so do not expose the server beyond localhost.
-- Live mode is tested only against a fake HTTP server. It has not been run with a real API key.
 - Startup adds missing tables but does not alter existing ones. After changing a column, run the seed with `--reset`.
 - The workspace is inside OneDrive, which can briefly lock the database file while syncing. If that happens, set `DATABASE_URL` to an absolute path outside OneDrive.

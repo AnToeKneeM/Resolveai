@@ -121,6 +121,18 @@ def test_create_then_escalate_ticket(call, seeded):
     assert ticket.status is TicketStatus.ESCALATED
 
 
+def test_escalation_reasons_are_kept_on_the_ticket(call):
+    """Each one is added, so a technician sees the whole story."""
+    ticket = call("victor.hale", "list_tickets").data[0]
+    assert ticket["notes"] == []
+    for reason in ("Alerts continue", "Board meeting today"):
+        call("victor.hale", "escalate_ticket", ticket_id=ticket["id"], reason=reason)
+    notes = call("sam.okafor", "list_tickets", username="victor.hale").data[0]["notes"]
+    assert [(n["author"], n["body"]) for n in notes] == [
+        ("Victor Hale", "Escalated: Alerts continue"),
+        ("Victor Hale", "Escalated: Board meeting today")]
+
+
 def test_resolved_ticket_cannot_be_escalated(call, seeded):
     ticket = person(seeded, "maya.chen").tickets[0]
     result = call("maya.chen", "escalate_ticket", ticket_id=ticket.id, reason="Again")

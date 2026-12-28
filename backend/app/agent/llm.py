@@ -33,6 +33,8 @@ class Reply:
     content: list[dict]  # raw blocks, sent back unchanged on the next step
     text: str = ""
     tool_calls: list[ToolCall] = field(default_factory=list)
+    input_tokens: int = 0  # including cached tokens
+    output_tokens: int = 0
 
 
 class LLMUnavailable(Exception):
@@ -73,6 +75,7 @@ class ClaudeLLM:
         stop = {"end_turn": Stop.DONE, "tool_use": Stop.TOOLS}.get(
             response.stop_reason, Stop.INCOMPLETE
         )
+        usage = response.usage
         return Reply(
             stop=stop,
             content=[block.to_dict(mode="json") for block in response.content],
@@ -82,6 +85,10 @@ class ClaudeLLM:
                 for b in response.content
                 if b.type == "tool_use"
             ],
+            input_tokens=usage.input_tokens
+            + (usage.cache_creation_input_tokens or 0)
+            + (usage.cache_read_input_tokens or 0),
+            output_tokens=usage.output_tokens,
         )
 
 

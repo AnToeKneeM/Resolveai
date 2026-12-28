@@ -20,6 +20,7 @@ from app.db.models import (
     Priority,
     Service,
     Ticket,
+    TicketNote,
     TicketStatus,
     utcnow,
 )
@@ -73,6 +74,10 @@ def ticket_data(ticket: Ticket) -> dict:
         "status": ticket.status,
         "resolution": ticket.resolution,
         "created_at": ticket.created_at.isoformat(),
+        "notes": [
+            {"author": n.author.name, "body": n.body, "created_at": n.created_at.isoformat()}
+            for n in ticket.notes
+        ],
     }
 
 
@@ -159,6 +164,8 @@ def escalate_ticket(session: Session, actor: Employee, args: EscalateArgs) -> To
     if ticket.status is TicketStatus.RESOLVED:
         raise ToolError("This ticket is already resolved. Create a new one.")
     ticket.status = TicketStatus.ESCALATED
+    ticket.notes.append(TicketNote(author=actor, body=f"Escalated: {args.reason}"))
+    session.flush()  # sets the note's time
     return ToolResult(
         detail=f"Escalated ticket {ticket.id} to a technician.",
         data=ticket_data(ticket),
@@ -213,7 +220,8 @@ TOOLS = {
              PersonArgs, policy.own_account_or_technician, list_tickets),
         Tool("create_ticket", "Open a ticket for the signed-in person.",
              CreateTicketArgs, policy.anyone, create_ticket),
-        Tool("escalate_ticket", "Hand a ticket to a human technician.",
+        Tool("escalate_ticket", "Hand a ticket to a human technician. The reason is added "
+             "to the ticket for them to read.",
              EscalateArgs, policy.own_ticket_or_technician, escalate_ticket),
         Tool("request_account_unlock", "Ask a technician to approve unlocking an account. "
              "This does not unlock it.",

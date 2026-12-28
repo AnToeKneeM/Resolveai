@@ -147,3 +147,16 @@ test("a technician approves a request, but not one they are involved in", async 
   await vi.waitFor(() => expect(screen.queryByText("Maya Chen")).toBeNull());
   expect(screen.queryByRole("button", { name: /Priya Nair/ })).toBeNull();
 });
+
+test("tickets show why they were escalated", async () => {
+  routes["POST /api/tools/list_tickets"] = () => [
+    200,
+    { data: [{ id: 33, subject: "Alerts", description: "Odd sign-ins", category: "security",
+        priority: "critical", status: "escalated", resolution: null,
+        created_at: "2026-01-15T09:00:00+00:00",
+        notes: [{ author: "Victor Hale", body: "Escalated: urgent", created_at: "2026-01-15T10:00:00+00:00" }] }] },
+  ];
+  await openAs(MAYA);
+  await userEvent.click(screen.getByRole("button", { name: "My tickets" }));
+  expect((await screen.findByText(/Escalated: urgent/)).textContent).toMatch("Victor Hale");
+});

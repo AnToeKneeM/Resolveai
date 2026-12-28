@@ -235,6 +235,21 @@ class Ticket(Base):
         back_populates="tickets", foreign_keys=[requester_id]
     )
     assignee: Mapped[Employee | None] = relationship(foreign_keys=[assignee_id])
+    notes: Mapped[list["TicketNote"]] = relationship(order_by="TicketNote.id")
+
+
+class TicketNote(Base):
+    """Something added to a ticket after it was opened, such as why it was escalated."""
+
+    __tablename__ = "ticket_notes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ticket_id: Mapped[int] = mapped_column(ForeignKey("tickets.id"), index=True)
+    author_id: Mapped[int] = mapped_column(ForeignKey("employees.id"))
+    body: Mapped[str] = mapped_column(Text)  # untrusted, like the description
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    author: Mapped[Employee] = relationship()
 
 
 class ApprovalRequest(Base):

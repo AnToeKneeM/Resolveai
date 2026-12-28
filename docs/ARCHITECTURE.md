@@ -32,6 +32,7 @@ flowchart LR
 - **One origin.** FastAPI serves the built site, and Vite passes `/api` through during development, so the session cookie works without CORS.
 - **Approvals are outside the tool registry.** The agent has no tool, and no code path, that reaches `app/approvals.py`.
 - **State is checked again at approval time.** If an account moves to a security hold after the request, approval fails and nothing changes. The check and the write are one SQL statement, so two technicians cannot both decide.
+- **Tests and evaluations answer different questions.** Tests prove the backend enforces its rules whatever the model does. Evaluations measure whether the model makes good choices within them.
 
 ## Security
 | Risk | Protection |
@@ -85,6 +86,7 @@ erDiagram
   EMPLOYEE |o--o{ EMPLOYEE : manages
   ACCOUNT ||--o{ APPROVAL_REQUEST : "is target of"
   EMPLOYEE ||--o{ APPROVAL_REQUEST : "requests / decides"
+  TICKET ||--o{ TICKET_NOTE : has
   TICKET |o--o{ APPROVAL_REQUEST : "leads to"
   EMPLOYEE ||--o{ AUDIT_LOG : "acts in"
   TICKET |o--o{ AUDIT_LOG : "is context for"
@@ -97,8 +99,8 @@ erDiagram
 1. Architecture and foundation (done)
 2. Database and synthetic data (done)
 3. API, tools and policy gate (done)
-4. LLM integration and agent loop (done; live mode not yet run against the real API)
+4. LLM integration and agent loop (done)
 5. React frontend (`frontend/`) (done)
 6. Security hardening and approvals (done)
-7. Tests and evaluation (`evals/`, 15+ scenarios)
+7. Tests and evaluation (`evals/`, 25 scenarios) (done)
 8. Docker and documentation

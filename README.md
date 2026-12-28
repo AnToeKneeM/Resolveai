@@ -2,7 +2,7 @@
 
 An IT support agent that picks tools, acts on simulated enterprise systems, and resolves or escalates requests. All data is synthetic.
 
-**Status:** Phase 6 of 8: database, tools, policy gate, API, agent, website, approvals and security hardening. See [architecture](docs/ARCHITECTURE.md).
+**Status:** Phase 7 of 8: everything except Docker and final documentation. See [architecture](docs/ARCHITECTURE.md).
 
 ## Run (Python 3.12 or newer; checked on 3.13)
 ```bash
@@ -38,6 +38,9 @@ Open http://127.0.0.1:8000:
 The API can be tried directly at http://127.0.0.1:8000/docs.
 
 To edit the website with live reload, keep the backend running, run `npm.cmd run dev` in `frontend`, and open http://localhost:5173. Run its tests with `npm.cmd test`.
+
+## Evaluation
+25 scenarios score the agent's behavior, including prompt injection and pressure to skip checks. See [evals](evals/README.md).
 
 ## Mock and live modes
 Mock mode is the default. It needs no key and follows keyword scripts, so it shows the plumbing, not real reasoning.
