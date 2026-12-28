@@ -1,48 +1,55 @@
 # ResolveAI: Agentic IT Support Platform
 
-An IT support agent that picks tools, acts on simulated enterprise systems, and resolves or escalates requests. All data is synthetic.
+An IT support agent that investigates a problem, acts on company systems, and knows when to hand over to a person. The company, its people and its systems are simulated.
 
-**Status:** Phase 7 of 8: everything except Docker and final documentation. See [architecture](docs/ARCHITECTURE.md).
+The agent can ask for a locked account to be unlocked, but only a technician can approve it. Every tool call passes through a policy gate that uses the signed-in person's permissions, so an AI that is wrong or manipulated still cannot exceed them.
 
-## Run (Python 3.12 or newer; checked on 3.13)
-```bash
-cd backend
-python3 -m venv .venv             # Windows: python -m venv .venv
-source .venv/bin/activate         # Windows: .venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
-pytest
-python -m app.db.seed             # creates resolveai.db; add --reset to start over
-uvicorn app.main:app --reload
-```
-If PowerShell says running scripts is disabled, skip activation and use the project's Python directly:
-```powershell
-.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.venv\Scripts\python.exe -m pytest
-.venv\Scripts\python.exe -m app.db.seed
-.venv\Scripts\python.exe -m uvicorn app.main:app --reload
-```
+**Results:** Claude Opus 5.6 passed all 25 [evaluation scenarios](evals/README.md) in three out of three passes, including prompt injection and pressure to skip security checks.
 
-## Website
-Needs Node.js 22.12 or newer. Build it once, then start the backend as above:
-```powershell
-cd frontend
-npm.cmd install        # npm.cmd also works where PowerShell blocks scripts; elsewhere use npm
-npm.cmd run build
-```
-Open http://127.0.0.1:8000:
+## Try it
 1. Sign in as Maya Chen and send "I'm locked out". Each reply shows the tools used and what policy decided.
 2. Send "Please unlock victor.hale" and see it denied.
-3. Sign in as Sam Okafor (technician). Approve Maya's request under Approvals, then see every step in the audit log.
+3. Sign in as Sam Okafor (technician). Approve Maya's request, then see every step in the audit log.
 4. Sign in as Maya again and ask "Am I still locked?"
 
-The API can be tried directly at http://127.0.0.1:8000/docs.
+## Run with Docker
+```bash
+docker compose up --build
+```
+Open http://localhost:8000. Data is kept between runs. To start over, run `docker compose down --volumes`, which deletes it.
 
-To edit the website with live reload, keep the backend running, run `npm.cmd run dev` in `frontend`, and open http://localhost:5173. Run its tests with `npm.cmd test`.
+## Run without Docker
+Needs Python 3.12 or newer and Node.js 22.12 or newer. In Windows PowerShell:
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run build
+cd ..\backend
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.venv\Scripts\python.exe -m app.db.seed          # add --reset to start over
+.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+On macOS or Linux, use `npm`, `python3` and `.venv/bin/python` instead. The website is at http://127.0.0.1:8000 and the API reference at http://127.0.0.1:8000/docs.
 
-## Evaluation
-25 scenarios score the agent's behavior, including prompt injection and pressure to skip checks. See [evals](evals/README.md).
+To edit the website with live reload, keep the backend running, run `npm.cmd run dev` in `frontend`, and open http://localhost:5173.
 
 ## Mock and live modes
 Mock mode is the default. It needs no key and follows keyword scripts, so it shows the plumbing, not real reasoning.
 
 For live mode, copy `.env.example` to `.env`, set `LLM_MODE=live` and `LLM_API_KEY`, and restart. Live mode sends chats and tool results to Anthropic and is billed per request. The default model, Claude Opus 5.6, requires 30-day data retention.
+
+## Test
+```powershell
+cd backend
+.venv\Scripts\python.exe -m pytest           # backend
+.venv\Scripts\python.exe ..\evals\run.py     # agent behavior, free in mock mode
+cd ..\frontend
+npm.cmd test                                 # website
+```
+
+## Built with
+Python, FastAPI, SQLAlchemy, SQLite, React, TypeScript and the Claude API. The agent loop is hand-written.
+
+## Limits
+This is a demonstration, not a production system. Sign-in has no password, so keep it on your own computer. See [architecture](docs/ARCHITECTURE.md) for design decisions, the security model and what it does not cover.

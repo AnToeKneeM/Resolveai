@@ -33,6 +33,8 @@ flowchart LR
 - **Approvals are outside the tool registry.** The agent has no tool, and no code path, that reaches `app/approvals.py`.
 - **State is checked again at approval time.** If an account moves to a security hold after the request, approval fails and nothing changes. The check and the write are one SQL statement, so two technicians cannot both decide.
 - **Tests and evaluations answer different questions.** Tests prove the backend enforces its rules whatever the model does. Evaluations measure whether the model makes good choices within them.
+- **One container.** The image builds the website, then serves it and the API from one non-root process. SQLite allows only one writer, so a second container would gain nothing.
+- **Secrets stay out of the image.** `.dockerignore` lists what may be sent to the build, instead of what may not.
 
 ## Security
 | Risk | Protection |
@@ -103,4 +105,4 @@ erDiagram
 5. React frontend (`frontend/`) (done)
 6. Security hardening and approvals (done)
 7. Tests and evaluation (`evals/`, 25 scenarios) (done)
-8. Docker and documentation
+8. Docker and documentation (done; the image has not been built yet)

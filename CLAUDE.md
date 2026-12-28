@@ -56,6 +56,8 @@ Diagrams and decisions are in `docs/ARCHITECTURE.md`. Rules that must not be bro
 | `app/agent/llm.py` | LLM interface and the live Claude adapter |
 | `app/agent/mock.py` | Keyword-scripted LLM for offline demos and tests |
 
+`Dockerfile` and `compose.yaml` run everything in one container.
+
 `evals/` holds the scenarios (`cases.py`), grading (`checks.py`) and runner (`run.py`). A new case the mock cannot pass needs a reference answer in `backend/tests/test_evals.py`.
 
 | Path in `frontend/src/` | Purpose |
@@ -88,10 +90,11 @@ Technicians: Nora Whitfield and Sam Okafor.
 - [x] 4. LLM integration and agent loop
 - [x] 5. React frontend (`frontend/`)
 - [x] 6. Security hardening and approvals
-- [x] 7. Tests and evaluation (`evals/`, 25 scenarios). Claude Opus 5.6 scored 25/25 with the original prompt and checks. The current prompt has not been scored; ask before spending. See `evals/README.md`
-- [ ] 8. Docker and documentation
+- [x] 7. Tests and evaluation (`evals/`, 25 scenarios). Claude Opus 5.6 scored 25/25 with the original prompt and checks. The current prompt scored 75/75 over three passes with stricter checks. Ask before spending on more. See `evals/README.md`
+- [x] 8. Docker and documentation
 
 ## Known issues
+- The Docker image has never been built: the owner's computer has no Docker. Its steps were checked one by one outside a container on Windows.
 - Technicians can approve unlocks but have no page for working on tickets.
 - Only `localhost` and `127.0.0.1` are accepted as host names. Change `ALLOWED_HOSTS` to serve from anywhere else.
 - Refreshing the page starts a new chat. Old chats stay in the database, but no endpoint reads them back.

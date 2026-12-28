@@ -1,0 +1,24 @@
+services:
+  resolveai:
+    build: .
+    ports:
+      # Only this computer can connect, because demo sign-in has no password.
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Taken from .env if set there. Otherwise the app's defaults apply (mock mode).
+      - LLM_MODE
+      - LLM_MODEL
+      - LLM_API_KEY
+      - SESSION_SECRET
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data:

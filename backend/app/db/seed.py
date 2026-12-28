@@ -1,6 +1,7 @@
 """Fill the database with a synthetic company.
 
     python -m app.db.seed           # create tables and data; refuses if data exists
+    python -m app.db.seed --if-empty  # same, but existing data is not an error
     python -m app.db.seed --reset   # delete all ResolveAI data and start again
 """
 import argparse
@@ -212,13 +213,18 @@ def initialize(engine: Engine, reset: bool = False) -> dict[str, int]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Create the synthetic ResolveAI database.")
-    parser.add_argument("--reset", action="store_true", help="delete existing data first")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--reset", action="store_true", help="delete existing data first")
+    group.add_argument("--if-empty", action="store_true", help="keep existing data quietly")
     args = parser.parse_args()
 
     engine = make_engine(get_settings().database_url)
     try:
         counts = initialize(engine, reset=args.reset)
     except AlreadySeededError as error:
+        if args.if_empty:
+            print("Keeping existing data.")
+            return
         raise SystemExit(f"Nothing changed: {error}")
     print(f"Seeded {engine.url.database}")
     for table, count in counts.items():

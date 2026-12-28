@@ -1,6 +1,7 @@
 import pytest
 from sqlalchemy import func, select
 
+from app.config import Settings
 from app.db.models import (
     Account,
     AccountStatus,
@@ -14,7 +15,7 @@ from app.db.models import (
     ServiceState,
     Ticket,
 )
-from app.db.seed import AlreadySeededError, initialize, seed
+from app.db.seed import AlreadySeededError, initialize, main, seed
 from app.db.session import make_engine, make_session_factory
 from tests.conftest import NOW
 
@@ -76,3 +77,20 @@ def test_scenarios_exist(seeded):
 def test_two_technicians_so_approval_never_needs_the_requester(seeded):
     count = select(func.count()).select_from(Employee).filter_by(role=Role.TECHNICIAN)
     assert seeded.scalar(count) == 2
+
+
+def test_if_empty_seeds_once_and_then_keeps_changes(engine, monkeypatch):
+    """What the container runs at every start."""
+    settings = Settings(_env_file=None, database_url=engine.url.render_as_string())
+    monkeypatch.setattr("app.db.seed.get_settings", lambda: settings)
+    monkeypatch.setattr("sys.argv", ["seed", "--if-empty"])
+    main()
+    with make_session_factory(engine).begin() as session:
+        session.get(Employee, 1).name = "Changed"
+    main()
+    with make_session_factory(engine)() as session:
+        assert session.get(Employee, 1).name == "Changed"
+
+    monkeypatch.setattr("sys.argv", ["seed"])
+    with pytest.raises(SystemExit, match="Nothing changed"):
+        main()
