@@ -124,7 +124,7 @@ def test_examples_prefilled_in_docs_work(sign_in, path):
 def test_built_website_is_served_without_hiding_the_api(tmp_path, monkeypatch):
     (tmp_path / "index.html").write_text("<title>ResolveAI</title>")
     monkeypatch.setattr("app.main.FRONTEND", tmp_path)
-    client = TestClient(create_app(Settings(_env_file=None)))
+    client = TestClient(create_app(Settings(_env_file=None)), base_url="http://localhost")
     assert "ResolveAI" in client.get("/").text
     assert client.get("/api/health").json()["status"] == "ok"
     assert client.get("/docs").status_code == 200

@@ -9,7 +9,7 @@ export function Tickets({ describeError }: { describeError: (error: unknown) => 
       <h2>My tickets</h2>
       {error && <p role="alert" className="error">{error}</p>}
       {data?.length === 0 && <p>You have no tickets. Ask the assistant to open one.</p>}
-      <ul className="tickets">
+      <ul className="cards">
         {data?.map((ticket) => (
           <li key={ticket.id}>
             <h3>

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type User } from "./api";
+import { Approvals } from "./Approvals";
 import { AuditLog } from "./AuditLog";
 import { Chat } from "./Chat";
 import { SignIn } from "./SignIn";
 import { Tickets } from "./Tickets";
 
-type Tab = "chat" | "tickets" | "audit";
+type Tab = "chat" | "tickets" | "approvals" | "audit";
 
 export function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -51,8 +52,8 @@ export function App() {
     ["chat", "Chat"],
     ["tickets", "My tickets"],
   ];
-  // Only hides the tab. The backend is what refuses employees.
-  if (user.role === "technician") tabs.push(["audit", "Audit log"]);
+  // Only hides the tabs. The backend is what refuses employees.
+  if (user.role === "technician") tabs.push(["approvals", "Approvals"], ["audit", "Audit log"]);
 
   async function signOut() {
     try {
@@ -93,6 +94,7 @@ export function App() {
           <Chat describeError={describeError} />
         </div>
         {tab === "tickets" && <Tickets describeError={describeError} />}
+        {tab === "approvals" && <Approvals describeError={describeError} />}
         {tab === "audit" && <AuditLog describeError={describeError} />}
       </main>
     </div>

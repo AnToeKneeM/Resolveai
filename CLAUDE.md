@@ -48,6 +48,8 @@ Diagrams and decisions are in `docs/ARCHITECTURE.md`. Rules that must not be bro
 | `app/db/session.py` | Engine, session factory, foreign keys, path anchoring |
 | `app/db/models.py` | 9 tables and their constraints |
 | `app/db/seed.py`, `seed_data.py` | Repeatable synthetic company |
+| `app/approvals.py` | Technician decisions; never expose this to the agent |
+| `app/security.py` | Headers, body limit, rate limiter |
 | `app/agent/loop.py` | `run_turn`: system prompt, tool loop, step limit |
 | `app/agent/llm.py` | LLM interface and the live Claude adapter |
 | `app/agent/mock.py` | Keyword-scripted LLM for offline demos and tests |
@@ -56,7 +58,7 @@ Diagrams and decisions are in `docs/ARCHITECTURE.md`. Rules that must not be bro
 |---|---|
 | `api.ts` | Every backend call and its types |
 | `App.tsx` | Session, tabs, expired-session handling |
-| `SignIn.tsx`, `Chat.tsx`, `Tickets.tsx`, `AuditLog.tsx` | One file per page |
+| `SignIn.tsx`, `Chat.tsx`, `Tickets.tsx`, `Approvals.tsx`, `AuditLog.tsx` | One file per page |
 | `styles.css` | All styling, light and dark |
 
 FastAPI serves `frontend/dist`. Rebuild after frontend changes, or use `npm.cmd run dev` while editing.
@@ -81,11 +83,13 @@ Technicians: Nora Whitfield and Sam Okafor.
 - [x] 3. API, tools and policy gate
 - [x] 4. LLM integration and agent loop
 - [x] 5. React frontend (`frontend/`)
-- [ ] 6. Security hardening and approvals: the technician approve/deny endpoint goes here. Until then unlock requests stay pending
+- [x] 6. Security hardening and approvals
 - [ ] 7. Tests and evaluation (`evals/`, 15+ scenarios)
 - [ ] 8. Docker and documentation
 
 ## Known issues
+- Technicians can approve unlocks but have no page for working on tickets.
+- Only `localhost` and `127.0.0.1` are accepted as host names. Change `ALLOWED_HOSTS` to serve from anywhere else.
 - Refreshing the page starts a new chat. Old chats stay in the database, but no endpoint reads them back.
 - Demo sign-in has no password, so do not expose the server beyond localhost.
 - Live mode is tested only against a fake HTTP server. It has not been run with a real API key.

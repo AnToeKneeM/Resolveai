@@ -30,6 +30,23 @@ flowchart LR
 - **Failures are ordinary replies.** Step limit, refusal and outage each end the turn with a fixed message that says whether any steps were completed.
 - **The website holds no authority.** It hides the audit tab from employees for convenience, but the backend is what refuses them. It shows backend text as plain text, never as HTML.
 - **One origin.** FastAPI serves the built site, and Vite passes `/api` through during development, so the session cookie works without CORS.
+- **Approvals are outside the tool registry.** The agent has no tool, and no code path, that reaches `app/approvals.py`.
+- **State is checked again at approval time.** If an account moves to a security hold after the request, approval fails and nothing changes. The check and the write are one SQL statement, so two technicians cannot both decide.
+
+## Security
+| Risk | Protection |
+|---|---|
+| Prompt injection | Policy gate uses the signed-in person's permissions, whatever the model says |
+| Approving your own request | Refused in code and by a database constraint; also refused for your own account |
+| Forged identity | Signed, HttpOnly cookie; role and status read fresh on every request |
+| Another site sending requests | SameSite cookie, and only JSON bodies are accepted |
+| Another domain pointed at this server | Unknown host names are refused |
+| Injected scripts or framing | Content Security Policy; text is never rendered as HTML |
+| Runaway cost | Agent step limit, 20 chat messages per person per minute, capped chat length |
+| Oversized requests | 64 KB body limit |
+| Hidden actions | Tool calls and approval decisions share a commit with their audit row, and the log is append-only |
+
+Not covered: sign-in has no password, the rate limit is per process, and someone with direct access to the database file can alter it.
 
 ## Agent loop
 ```mermaid
@@ -82,6 +99,6 @@ erDiagram
 3. API, tools and policy gate (done)
 4. LLM integration and agent loop (done; live mode not yet run against the real API)
 5. React frontend (`frontend/`) (done)
-6. Security hardening and approvals
+6. Security hardening and approvals (done)
 7. Tests and evaluation (`evals/`, 15+ scenarios)
 8. Docker and documentation

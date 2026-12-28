@@ -13,7 +13,7 @@ export function AuditLog({ describeError }: { describeError: (error: unknown) =>
           Refresh
         </button>
       </div>
-      <p>The 100 most recent tool calls, by people and by the agent on their behalf.</p>
+      <p>The 100 most recent actions, by people and by the agent on their behalf.</p>
       {error && <p role="alert" className="error">{error}</p>}
       {data && (
         <div className="scroll">

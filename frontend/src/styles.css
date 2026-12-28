@@ -89,9 +89,10 @@ main > div { height: 100%; }
 .denied { color: var(--denied); }
 .needs_approval { color: var(--pending); }
 
-/* Tickets and audit log */
-.tickets { display: grid; gap: 0.6rem; }
-.tickets li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-wrap: anywhere; }
+/* Tickets, approvals and audit log */
+.cards { display: grid; gap: 0.6rem; }
+.cards li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; overflow-wrap: anywhere; }
+.buttons { display: flex; gap: 0.6rem; margin-top: 0.6rem; }
 .number { color: var(--muted); font-weight: 400; }
 .meta { color: var(--muted); font-size: 0.9rem; }
 .scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }

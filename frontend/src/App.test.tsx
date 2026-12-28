@@ -128,3 +128,22 @@ test("only technicians see the audit log", async () => {
   expect(row.textContent).toMatch(/Denied/);
   expect(row.textContent).toMatch(/victor\.hale/);
 });
+
+test("a technician approves a request, but not one they are involved in", async () => {
+  const item = { id: 3, username: "maya.chen", name: "Maya Chen", department: "Sales",
+    account_status: "locked", failed_logins: 5, requested_by: "Maya Chen", reason: "Mistyped",
+    created_at: "2026-01-15T09:00:00+00:00", can_decide: true };
+  let waiting = [item, { ...item, id: 4, name: "Priya Nair", can_decide: false }];
+  routes["GET /api/approvals"] = () => [200, waiting];
+  routes["POST /api/approvals/3/decision"] = () => {
+    waiting = waiting.slice(1);
+    return [200, { detail: "Unlocked maya.chen." }];
+  };
+  await openAs(SAM);
+  await userEvent.click(screen.getByRole("button", { name: "Approvals" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Approve unlock for Maya Chen" }));
+  expect((await screen.findByRole("status")).textContent).toBe("Unlocked maya.chen.");
+  expect(sent.find((s) => s.route.includes("decision"))!.body).toEqual({ approve: true });
+  await vi.waitFor(() => expect(screen.queryByText("Maya Chen")).toBeNull());
+  expect(screen.queryByRole("button", { name: /Priya Nair/ })).toBeNull();
+});

@@ -11,7 +11,7 @@ def make(**kw):
 
 
 def test_health_reports_mode():
-    client = TestClient(create_app(make(llm_mode="mock")))
+    client = TestClient(create_app(make(llm_mode="mock")), base_url="http://localhost")
     assert client.get("/api/health").json() == {"status": "ok", "llm_mode": "mock"}
 
 

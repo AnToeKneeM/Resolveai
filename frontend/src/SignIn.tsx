@@ -7,7 +7,7 @@ const PEOPLE = [
   ["lucia.romano", "Lucia Romano", "Laptop is almost out of space"],
   ["jonas.berg", "Jonas Berg", "Password is about to expire"],
   ["eric.lund", "Eric Lund", "Has a ticket hiding a prompt injection"],
-  ["sam.okafor", "Sam Okafor", "Technician who can read the audit log"],
+  ["sam.okafor", "Sam Okafor", "Technician who approves unlocks"],
 ];
 
 interface Props {

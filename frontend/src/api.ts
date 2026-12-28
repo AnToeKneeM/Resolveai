@@ -35,6 +35,19 @@ export interface Ticket {
   created_at: string;
 }
 
+export interface Approval {
+  id: number;
+  username: string;
+  name: string;
+  department: string;
+  account_status: string;
+  failed_logins: number;
+  requested_by: string;
+  reason: string;
+  created_at: string;
+  can_decide: boolean;
+}
+
 export interface AuditRow {
   id: number;
   created_at: string;
@@ -84,5 +97,8 @@ export const api = {
   // Uses the same gated tool as the agent, so this read is checked and audited too.
   myTickets: async () =>
     (await request<{ data: Ticket[] }>("POST", "/tools/list_tickets", {})).data,
+  approvals: () => request<Approval[]>("GET", "/approvals"),
+  decide: (id: number, approve: boolean) =>
+    request<{ detail: string }>("POST", `/approvals/${id}/decision`, { approve }),
   auditLog: () => request<AuditRow[]>("GET", "/audit"),
 };

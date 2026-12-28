@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
 from app.agent.loop import Turn, run_turn
+from app import approvals
 from app.api.deps import CurrentUser, Db, Technician
 from app.db.models import (
     Account,
@@ -19,6 +20,8 @@ from app.tools.gate import run_tool
 from app.tools.registry import tool_schemas
 
 router = APIRouter(prefix="/api")
+
+MAX_CHAT_MESSAGES = 100  # each message resends the whole chat, so long ones cost more
 
 
 class SignIn(BaseModel):
@@ -92,6 +95,8 @@ class ChatReply(Turn):
 @router.post("/chat")
 def chat(body: ChatMessage, request: Request, user: CurrentUser, db: Db) -> ChatReply:
     """Send the agent a message. It acts with the signed-in person's permissions."""
+    if not request.app.state.chat_limiter.allow(user.id):
+        raise HTTPException(429, "Too many messages. Wait a minute and try again.")
     if body.conversation_id is None:
         conversation = Conversation(employee_id=user.id, messages=[])
         db.add(conversation)
@@ -100,9 +105,48 @@ def chat(body: ChatMessage, request: Request, user: CurrentUser, db: Db) -> Chat
         conversation = db.get(Conversation, body.conversation_id)
         if conversation is None or conversation.employee_id != user.id:
             raise HTTPException(404, "Conversation not found")
+        if len(conversation.messages) >= MAX_CHAT_MESSAGES:
+            raise HTTPException(409, "This chat is too long. Start a new one.")
     state = request.app.state
     turn = run_turn(db, user, conversation, body.message, state.llm, state.max_steps)
     return ChatReply(conversation_id=conversation.id, **turn.model_dump())
+
+
+@router.get("/approvals")
+def list_approvals(user: Technician, db: Db) -> list[dict]:
+    """Requests waiting for a technician, oldest first."""
+    return [
+        {
+            "id": item.id,
+            "action": item.action,
+            "username": item.account.username,
+            "name": item.account.employee.name,
+            "department": item.account.employee.department,
+            "account_status": item.account.status,
+            "lock_reason": item.account.lock_reason,
+            "failed_logins": item.account.failed_logins,
+            "requested_by": item.requested_by.name,
+            "reason": item.reason,
+            "created_at": item.created_at.isoformat(),
+            "can_decide": not approvals.is_involved(user, item),
+        }
+        for item in approvals.pending_requests(db)
+    ]
+
+
+class ApprovalDecision(BaseModel):
+    approve: bool
+
+
+@router.post("/approvals/{approval_id}/decision")
+def decide_approval(
+    approval_id: int, body: ApprovalDecision, user: CurrentUser, db: Db
+) -> dict[str, str]:
+    """Approve or deny a request. The role check is inside, so refusals are audited."""
+    try:
+        return {"detail": approvals.decide(db, user, approval_id, body.approve)}
+    except approvals.ApprovalError as error:
+        raise HTTPException(error.status_code, str(error))
 
 
 @router.get("/audit")

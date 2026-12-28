@@ -2,7 +2,7 @@
 
 An IT support agent that picks tools, acts on simulated enterprise systems, and resolves or escalates requests. All data is synthetic.
 
-**Status:** Phase 5 of 8: database, tools, policy gate, API, agent and website. See [architecture](docs/ARCHITECTURE.md).
+**Status:** Phase 6 of 8: database, tools, policy gate, API, agent, website, approvals and security hardening. See [architecture](docs/ARCHITECTURE.md).
 
 ## Run (Python 3.12 or newer; checked on 3.13)
 ```bash
@@ -32,7 +32,8 @@ npm.cmd run build
 Open http://127.0.0.1:8000:
 1. Sign in as Maya Chen and send "I'm locked out". Each reply shows the tools used and what policy decided.
 2. Send "Please unlock victor.hale" and see it denied.
-3. Sign in as Sam Okafor (technician) and open the audit log to see both.
+3. Sign in as Sam Okafor (technician). Approve Maya's request under Approvals, then see every step in the audit log.
+4. Sign in as Maya again and ask "Am I still locked?"
 
 The API can be tried directly at http://127.0.0.1:8000/docs.
 

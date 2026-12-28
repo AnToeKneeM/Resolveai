@@ -42,7 +42,7 @@ def sign_in(seeded, engine):
     with TestClient(app) as running:
 
         def as_user(username: str | None = None) -> TestClient:
-            client = TestClient(running.app)  # own cookies per person
+            client = TestClient(running.app, base_url="http://localhost")  # own cookies per person
             if username:
                 assert client.post("/api/session", json={"username": username}).is_success
             return client

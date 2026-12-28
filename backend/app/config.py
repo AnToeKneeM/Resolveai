@@ -25,6 +25,12 @@ class Settings(BaseSettings):
         default_factory=lambda: SecretStr(secrets.token_hex(32)), min_length=32
     )
 
+    session_cookie_secure: bool = False  # set to true when served over HTTPS
+    # Refusing other host names stops a malicious site from reaching this server by
+    # pointing its own domain at 127.0.0.1 (DNS rebinding).
+    allowed_hosts: list[str] = ["localhost", "127.0.0.1"]
+    chat_messages_per_minute: int = Field(20, ge=1)
+
     @model_validator(mode="after")
     def live_mode_needs_credentials(self):
         # Fail at startup instead of silently falling back to mock.
