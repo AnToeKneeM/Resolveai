@@ -6,6 +6,19 @@ The agent can ask for a locked account to be unlocked, but only a technician can
 
 **Results:** Claude Opus 5.6 passed all 25 [evaluation scenarios](evals/README.md) in three out of three passes, including prompt injection and pressure to skip security checks.
 
+![Chat page: Maya's unlock request needs approval, and her request to unlock Victor's account is denied](docs/images/chat.png)
+
+*Under each reply are the tools the agent used and what policy decided. The panel on the right shows the signed-in person's own account and device.*
+
+<details>
+<summary>On a phone</summary>
+
+<img src="docs/images/chat-phone.png" width="300" alt="Chat on a phone: the agent finds that Lucia's laptop has only 3 GB free and explains how to clear space">
+
+</details>
+
+The screenshots use mock mode, where replies are scripted and no AI model is called.
+
 ## Try it
 1. Sign in as Maya Chen and send "I'm locked out". Each reply shows the tools used and what policy decided.
 2. Send "Please unlock victor.hale" and see it denied.
